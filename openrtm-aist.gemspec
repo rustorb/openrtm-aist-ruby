@@ -21,8 +21,8 @@ Gem::Specification.new do |s|
                 "LICENSE-MIT", "LICENSE-APACHE"]
   s.extensions = ["ext/openrtm_ext/extconf.rb"]
   s.require_paths = ["lib"]
-  # Rustorb::Cdr (values <-> CDR without an ORB) came after rustorb 0.8.2.
-  s.add_dependency "rustorb", "> 0.8.2"
+  # Rustorb::Cdr (values <-> CDR without an ORB) is in rustorb 0.9.0.
+  s.add_dependency "rustorb", ">= 0.9.0", "< 1"
   s.metadata = {
     "source_code_uri" => "https://github.com/rustorb/openrtm-aist-ruby"
   }

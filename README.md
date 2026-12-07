@@ -85,7 +85,7 @@ asked for 20 kHz, the Ruby component made about 9000 calls a second).
 ## Building
 
 Needs an installed OpenRTM-aist 2.x, librtmc (ABI 0.3 or a later 0.x) built
-against it, the `rustorb` gem with `Rustorb::Cdr` (after 0.8.2), and Ruby
+against it, the `rustorb` gem 0.9.0 or later (`Rustorb::Cdr`), and Ruby
 3.1 or later, on Linux or macOS.
 
 ```sh
@@ -99,9 +99,9 @@ system place; their library directories go into the extension's run path.
 `OPENRTM_DIR=/opt/openrtm gem install openrtm-aist -- --with-rtmc-dir=/opt/rtmc` does the same for an
 installed gem. The extension checks librtmc's ABI version when it loads.
 
-CI (`.github/workflows/ci.yml`) builds OpenRTM-aist on omniORB, librtmc and
-rustorb's Ruby mapping at pinned commits and runs the tests on Ruby 3.1 and
-3.3.
+CI (`.github/workflows/ci.yml`) builds OpenRTM-aist on omniORB and librtmc at
+pinned commits, installs the released `rustorb` gem, and runs the tests on
+Ruby 3.1 and 3.3.
 
 ## License
 
