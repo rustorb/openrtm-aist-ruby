@@ -1,0 +1,15 @@
+// The service of OpenRTM-aist's MyServiceProvider / MyServiceConsumer
+// examples (the same interface, so the Ruby and C++ examples connect).
+module SimpleService {
+  typedef sequence<string> EchoList;
+  typedef sequence<float> ValueList;
+
+  interface MyService
+  {
+    string echo(in string msg);
+    EchoList get_echo_history();
+    void set_value(in float value);
+    float get_value();
+    ValueList get_value_history();
+  };
+};

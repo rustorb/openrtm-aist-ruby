@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  # OpenRTM-aist (C++) that librtmc is built against.
+  OPENRTM_REF: a40758c0c3aa2c7c859ec98e87899edcf4a584f7
+  # librtmc (rustorb/openrtm-aist-c), ABI 0.3.
+  RTMC_REF: 5f96e56695ec8d4477f9837f3cbab93d33ef7638
+  # rustorb's Ruby mapping with Rustorb::Cdr (until a released rustorb gem
+  # has it).
+  RUSTORB_REF: 1779519019972f1f5aa69bae4e4fefe3b7acd467
+
+jobs:
+  linux-omniorb:
+    name: Linux, Ruby ${{ matrix.ruby }}, OpenRTM-aist on omniORB
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby: ["3.1", "3.3"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install omniORB
+        run: |
+          sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            libomniorb4-dev omniidl omniorb-idl uuid-dev cmake g++ git
+
+      - uses: actions/checkout@v4
+        with:
+          repository: rustorb/openrtm-aist-c
+          ref: ${{ env.RTMC_REF }}
+          path: deps/openrtm-aist-c
+
+      - name: Cache OpenRTM-aist
+        id: cache-openrtm
+        uses: actions/cache@v4
+        with:
+          path: /opt/openrtm
+          key: openrtm-${{ runner.os }}-ubuntu-24.04-omniorb-${{ env.OPENRTM_REF }}-v1
+
+      - name: Build OpenRTM-aist
+        if: steps.cache-openrtm.outputs.cache-hit != 'true'
+        run: sudo deps/openrtm-aist-c/ci/build-openrtm.sh "$OPENRTM_REF" /opt/openrtm
+
+      - name: Build librtmc
+        run: |
+          cd deps/openrtm-aist-c
+          cmake -B build -DOpenRTM_DIR="$(dirname "$(find /opt/openrtm -name OpenRTMConfig.cmake | head -n1)")" \
+            -DCMAKE_BUILD_TYPE=RelWithDebInfo -DRTMC_BUILD_TESTS=OFF -DRTMC_BUILD_EXAMPLES=OFF \
+            -DCMAKE_INSTALL_PREFIX=/opt/rtmc
+          cmake --build build -j"$(nproc)"
+          sudo cmake --install build
+
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+
+      - uses: actions/checkout@v4
+        with:
+          repository: rustorb/rustorb
+          ref: ${{ env.RUSTORB_REF }}
+          path: deps/rustorb
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: deps/rustorb
+
+      - name: Build rustorb's Ruby mapping
+        run: |
+          gem install bigdecimal minitest rake
+          cd deps/rustorb/ruby
+          rake compile
+          echo "RUBYLIB=$PWD/lib" >> "$GITHUB_ENV"
+
+      - name: Install rustorb-idl
+        run: pip install -r tools/rustorb-idl.txt
+
+      - name: Check that the RTC data types (lib/openrtm/idl) are up to date
+        run: |
+          rake gen_rtc gen_examples
+          git status --short
+          git diff --exit-code -- lib/openrtm/idl examples
+        env:
+          OPENRTM_DIR: /opt/openrtm
+
+      - name: Test
+        run: rake test
+        env:
+          RTMC_DIR: /opt/rtmc
+          OPENRTM_DIR: /opt/openrtm
+
+      - name: 1 kHz on_execute
+        run: ruby -Ilib bench/execute_rate.rb
+        env:
+          SECONDS: "3"
+
+      - name: Build the gem
+        run: gem build openrtm-aist.gemspec
