@@ -74,6 +74,12 @@ class ManagerTest < Minitest::Test
     assert_equal "activated\nfinalized\nstopped\n", out
   end
 
+  def test_sigterm_stops_a_blocking_run
+    out, status = run_program("block", signal: "TERM")
+    assert_equal "TERM", Signal.signame(status.termsig.to_i), out
+    assert_equal "activated\nfinalized\n", out
+  end
+
   def test_running_manager_stops_at_exit
     out, status = run_program("leave")
     assert status.success?, out
