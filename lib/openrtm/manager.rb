@@ -76,13 +76,20 @@ module OpenRTM
       return unless @running
 
       # The wait is on a thread of its own: Ruby then still handles signals
-      # (Ctrl-C) on this one, which a long call into C would hold up.
+      # (Ctrl-C, SIGTERM) on this one, which a long call into C would hold
+      # up.
       joiner = Thread.new { Native.manager_join(@handle) }
       begin
         joiner.join
-      rescue Interrupt
+      rescue SignalException => e
+        # Stop the manager before the signal ends the process: Ruby would
+        # otherwise wait for the manager's threads at exit, for ever.
         terminate
         joiner.join
+        @running = false
+        # Ctrl-C returns from run; any other signal (SIGTERM...) goes on,
+        # so the process ends as by that signal.
+        raise unless e.is_a?(Interrupt)
       end
       @running = false
     end
