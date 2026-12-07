@@ -14,13 +14,15 @@ class SeqOut < OpenRTM::DataFlowComponentBase
     "max_instance" => "10", "language" => "Ruby", "lang_type" => "script"
   }.freeze
 
+  # Octets are letters (A-Z), as in OpenRTM-aist-Python's SeqOut: its SeqIn
+  # decodes an octet sequence as UTF-8.
   PORTS = {
-    "Octet" => [RTC::TimedOctet, -> { rand(256) }],
+    "Octet" => [RTC::TimedOctet, -> { 0x41 + rand(26) }],
     "Short" => [RTC::TimedShort, -> { rand(-32_768..32_767) }],
     "Long" => [RTC::TimedLong, -> { rand(-2**31..2**31 - 1) }],
     "Float" => [RTC::TimedFloat, -> { rand * 1000 }],
     "Double" => [RTC::TimedDouble, -> { rand * 1000 }],
-    "OctetSeq" => [RTC::TimedOctetSeq, -> { Array.new(10) { rand(256) } }],
+    "OctetSeq" => [RTC::TimedOctetSeq, -> { Array.new(10) { 0x41 + rand(26) } }],
     "ShortSeq" => [RTC::TimedShortSeq, -> { Array.new(10) { rand(-32_768..32_767) } }],
     "LongSeq" => [RTC::TimedLongSeq, -> { Array.new(10) { rand(-2**31..2**31 - 1) } }],
     "FloatSeq" => [RTC::TimedFloatSeq, -> { Array.new(10) { rand * 1000 } }],
