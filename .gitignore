@@ -1,0 +1,6 @@
+/tmp/
+/test/gen/
+/lib/openrtm/*.so
+/lib/openrtm/*.bundle
+/*.gem
+/Gemfile.lock
