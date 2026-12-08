@@ -14,9 +14,8 @@ env:
   OPENRTM_REF: a40758c0c3aa2c7c859ec98e87899edcf4a584f7
   # librtmc (rustorb/openrtm-aist-c), ABI 0.3.
   RTMC_REF: 5f96e56695ec8d4477f9837f3cbab93d33ef7638
-  # rustorb's Ruby mapping with Rustorb::Cdr (until a released rustorb gem
-  # has it).
-  RUSTORB_REF: 1779519019972f1f5aa69bae4e4fefe3b7acd467
+  # The rustorb gem (Rustorb::Cdr is in 0.9.0 and later).
+  RUSTORB_GEM_VERSION: 0.9.0
 
 jobs:
   linux-omniorb:
@@ -65,24 +64,10 @@ jobs:
         with:
           ruby-version: ${{ matrix.ruby }}
 
-      - uses: actions/checkout@v4
-        with:
-          repository: rustorb/rustorb
-          ref: ${{ env.RUSTORB_REF }}
-          path: deps/rustorb
-
       - uses: dtolnay/rust-toolchain@stable
 
-      - uses: Swatinem/rust-cache@v2
-        with:
-          workspaces: deps/rustorb
-
-      - name: Build rustorb's Ruby mapping
-        run: |
-          gem install bigdecimal minitest rake
-          cd deps/rustorb/ruby
-          rake compile
-          echo "RUBYLIB=$PWD/lib" >> "$GITHUB_ENV"
+      - name: Install the rustorb gem
+        run: gem install bigdecimal minitest rake "rustorb:$RUSTORB_GEM_VERSION"
 
       - name: Install rustorb-idl
         run: pip install -r tools/rustorb-idl.txt
