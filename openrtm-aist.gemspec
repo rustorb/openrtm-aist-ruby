@@ -18,12 +18,13 @@ Gem::Specification.new do |s|
   s.authors = ["rustorb contributors"]
   s.required_ruby_version = ">= 3.1"
   s.files = Dir["lib/**/*.rb", "ext/openrtm_ext/*.{c,rb}", "examples/**/*.{rb,idl}", "README.md",
-                "LICENSE-MIT", "LICENSE-APACHE"]
+                "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
   s.extensions = ["ext/openrtm_ext/extconf.rb"]
   s.require_paths = ["lib"]
   # Rustorb::Cdr (values <-> CDR without an ORB) is in rustorb 0.9.0.
   s.add_dependency "rustorb", ">= 0.9.0", "< 1"
   s.metadata = {
-    "source_code_uri" => "https://github.com/rustorb/openrtm-aist-ruby"
+    "source_code_uri" => "https://github.com/rustorb/openrtm-aist-ruby",
+    "changelog_uri" => "https://github.com/rustorb/openrtm-aist-ruby/releases"
   }
 end
