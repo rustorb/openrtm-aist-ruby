@@ -1,0 +1,65 @@
+name: Release
+
+# Publish a GitHub Release with tag vX.Y.Z (from main): the gem is built,
+# checked against the tag and pushed to RubyGems by trusted publishing
+# (OpenID Connect, no API key). Before the first release, register this
+# workflow as a trusted publisher on rubygems.org (RELEASING.md).
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  gem:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - name: Build the gem
+        run: gem build openrtm-aist.gemspec
+      - name: Check the version against the tag
+        if: github.event_name == 'release'
+        env:
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          version=$(ruby -Ilib -e 'require "openrtm/version"; print OpenRTM::VERSION')
+          if [ "$TAG" != "v$version" ]; then
+            echo "::error::tag $TAG, but the gem is $version"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gem
+          path: openrtm-aist-*.gem
+
+  rubygems:
+    if: github.event_name == 'release'
+    needs: gem
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      id-token: write
+      contents: write
+    steps:
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.4"
+      - uses: actions/download-artifact@v4
+        with:
+          name: gem
+          path: dist
+      - name: Log in to RubyGems (trusted publishing)
+        uses: rubygems/configure-rubygems-credentials@v2.1.0
+      - name: Push the gem to RubyGems
+        run: gem push dist/openrtm-aist-*.gem
+      - name: Attach the gem to the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release upload "$TAG" dist/openrtm-aist-*.gem --repo "$GITHUB_REPOSITORY" --clobber

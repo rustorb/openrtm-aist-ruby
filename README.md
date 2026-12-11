@@ -98,6 +98,8 @@ RTMC_DIR=/opt/rtmc OPENRTM_DIR=/opt/openrtm rake           # compile, then the t
 system place; their library directories go into the extension's run path.
 `OPENRTM_DIR=/opt/openrtm gem install openrtm-aist -- --with-rtmc-dir=/opt/rtmc` does the same for an
 installed gem. The extension checks librtmc's ABI version when it loads.
+Prebuilt librtmc for the OpenRTM-aist 2.1.0 packages of openrtm.org is on the
+[librtmc releases](https://github.com/rustorb/openrtm-aist-c/releases).
 
 CI (`.github/workflows/ci.yml`) builds OpenRTM-aist on omniORB and librtmc at
 pinned commits, installs the released `rustorb` gem, and runs the tests on
@@ -106,4 +108,5 @@ Ruby 3.1 and 3.3.
 ## License
 
 MIT OR Apache-2.0 ([LICENSE-MIT](LICENSE-MIT), [LICENSE-APACHE](LICENSE-APACHE)).
-The code in `lib/openrtm/idl` is generated from OpenRTM-aist's IDL files.
+The code in `lib/openrtm/idl` is generated from OpenRTM-aist's IDL files
+(AIST); see [NOTICE](NOTICE).
