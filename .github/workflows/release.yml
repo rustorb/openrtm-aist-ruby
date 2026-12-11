@@ -9,6 +9,11 @@ on:
   release:
     types: [published]
   workflow_dispatch:
+    inputs:
+      publish:
+        description: Push the gem of main to RubyGems (e.g. after a failed release run)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -39,7 +44,7 @@ jobs:
           path: openrtm-aist-*.gem
 
   rubygems:
-    if: github.event_name == 'release'
+    if: github.event_name == 'release' || inputs.publish
     needs: gem
     runs-on: ubuntu-latest
     environment: release
@@ -54,11 +59,24 @@ jobs:
         with:
           name: gem
           path: dist
+      # owner: the RubyGems.org account ID shown on its Pending Trusted
+      # Publishers page; needed only while the gem does not exist yet.
       - name: Log in to RubyGems (trusted publishing)
-        uses: rubygems/configure-rubygems-credentials@v2.1.0
+        uses: rubygems/configure-rubygems-credentials@v2.2.0
+        with:
+          owner: ${{ vars.RUBYGEMS_OWNER_ID }}
       - name: Push the gem to RubyGems
-        run: gem push dist/openrtm-aist-*.gem
+        run: |
+          version=$(basename dist/openrtm-aist-*.gem .gem); version=${version#openrtm-aist-}
+          status=$(curl -s -o /dev/null -w '%{http_code}' \
+            "https://rubygems.org/api/v2/rubygems/openrtm-aist/versions/$version.json")
+          if [ "$status" = 200 ]; then
+            echo "openrtm-aist $version is already on RubyGems"
+          else
+            gem push dist/openrtm-aist-*.gem
+          fi
       - name: Attach the gem to the release
+        if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ github.event.release.tag_name }}

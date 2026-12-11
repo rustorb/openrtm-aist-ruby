@@ -12,7 +12,14 @@ with trusted publishing: no API key is stored in the repository.
    - workflow filename: `release.yml`
    - environment: `release`
 2. In this repository's *Settings → Environments*, create the environment
-   `release` (optionally with required reviewers).
+   `release` (optionally with required reviewers), and give it the variable
+   `RUBYGEMS_OWNER_ID`: the account ID shown on the rubygems.org *Pending
+   Trusted Publishers* page. RubyGems needs it to create a new gem by trusted
+   publishing; once the gem exists it is not used.
+
+If a release run fails at the push, fix the cause and run the workflow from
+*Actions → Release → Run workflow* on `main` with *publish* checked: it pushes
+the gem of `main` unless that version is already on RubyGems.
 
 ## Each release
 
